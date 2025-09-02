@@ -1,0 +1,23 @@
+{
+  "name": "punish-evil-game",
+  "version": "1.0.0",
+  "description": "制裁恶人：图书馆风波 - 反霸凌教育游戏",
+  "main": "制裁恶人.html",
+  "scripts": {
+    "dev": "live-server --port=3000",
+    "build": "echo 'Static site - no build needed'",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "game", 
+    "education", 
+    "anti-bullying", 
+    "serious-game",
+    "chinese"
+  ],
+  "author": "你的名字",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

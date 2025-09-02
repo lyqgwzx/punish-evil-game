@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>制裁恶人：图书馆风波</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .game-title {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-subtitle {
+            font-size: 1.2em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .pressure-meter {
+            flex: 1;
+            margin: 0 15px;
+        }
+
+        .pressure-label {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pressure-status {
+            font-size: 0.8em;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .pressure-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .pressure-fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .pressure-fill.low {
+            background: linear-gradient(90deg, #6bcf7f, #20c997);
+        }
+
+        .pressure-fill.medium {
+            background: linear-gradient(90deg, #ffd93d, #ff9f43);
+        }
+
+        .pressure-fill.high {
+            background: linear-gradient(90deg, #ff6b6b, #e74c3c);
+            animation: pulse 1s infinite;
+        }
+
+        .pressure-fill.critical {
+            background: linear-gradient(90deg, #8e44ad, #e74c3c);
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+
+        .game-container.high-pressure {
+            animation: subtle-shake 2s infinite;
+        }
+
+        .game-container.critical-pressure {
+            animation: intense-shake 1s infinite;
+            filter: contrast(1.2) saturate(0.8);
+        }
+
+        @keyframes subtle-shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-1px); }
+            75% { transform: translateX(1px); }
+        }
+
+        @keyframes intense-shake {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-2px) translateY(-1px); }
+            50% { transform: translateX(2px) translateY(1px); }
+            75% { transform: translateX(-1px) translateY(-2px); }
+        }
+
+        .choice-btn.disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .choice-btn.disabled:hover {
+            transform: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .evidence-counter {
+            background: #007bff;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .scene-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #007bff;
+        }
+
+        .characters {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .character {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .character-emoji {
+            font-size: 3em;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .character-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .tiger {
+            color: #ff6b35;
+        }
+
+        .fox {
+            color: #dc3545;
+        }
+
+        .scene-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        .ending-container {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .ending-title {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .ending-text {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #444;
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scene-container {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* 跑酷游戏样式 */
+        .runner-game {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, #87CEEB, #98FB98);
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .runner-ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 60px;
+            background: #8B4513;
+            background-image: repeating-linear-gradient(90deg, #8B4513 0px, #A0522D 20px, #8B4513 40px);
+        }
+
+        .runner-player {
+            position: absolute;
+            bottom: 60px;
+            left: 80px;
+            width: 40px;
+            height: 40px;
+            font-size: 35px;
+            z-index: 10;
+            transition: bottom 0.3s ease;
+        }
+
+        .runner-enemy {
+            position: absolute;
+            bottom: 60px;
+            width: 30px;
+            height: 30px;
+            font-size: 25px;
+            z-index: 5;
+        }
+
+        .runner-ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .runner-controls {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .jump-btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .jump-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+        }
+
+        .fox-victory {
+            font-size: 4em;
+            margin-bottom: 10px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 社交媒体模拟器样式 */
+        .social-media-simulator {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .social-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 15px;
+        }
+
+        .social-platform {
+            background: #1877f2;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .social-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-truth {
+            color: #28a745;
+        }
+
+        .stat-rumor {
+            color: #dc3545;
+        }
+
+        .post-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .post-author {
+            font-weight: bold;
+            color: #dc3545;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .post-content {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .post-engagement {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .engagement-stats {
+            display: flex;
+            gap: 15px;
+        }
+
+        .comments-section {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            border-top: 1px solid #dee2e6;
+            padding-top: 15px;
+        }
+
+        .comment {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid #007bff;
+            animation: slideInLeft 0.5s ease;
+        }
+
+        .comment.negative {
+            border-left-color: #dc3545;
+        }
+
+        .comment.positive {
+            border-left-color: #28a745;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 3px;
+        }
+
+        .comment-text {
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .response-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .response-btn {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .response-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .truth-meter {
+            background: linear-gradient(to right, #dc3545 0%, #ffc107 50%, #28a745 100%);
+            height: 10px;
+            border-radius: 5px;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .truth-indicator {
+            position: absolute;
+            top: -5px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 50%;
+            transition: left 0.5s ease;
+        }
+
+        /* 大逃杀游戏样式 */
+        .battle-royale-game {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #0f3460);
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid #ffd700;
+        }
+
+        .game-map {
+            position: absolute;
+            width: 120%;
+            height: 120%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.1) 2px, transparent 2px),
+                radial-gradient(circle at 60% 70%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px, 30px 30px, 40px 40px;
+            animation: mapRotate 20s linear infinite;
+        }
+
+        @keyframes mapRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .br-player {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            font-size: 25px;
+            z-index: 20;
+            transition: all 0.2s ease;
+            filter: drop-shadow(0 0 5px #ffd700);
+        }
+
+        .br-enemy {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            font-size: 16px;
+            z-index: 15;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .br-projectile {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            font-size: 12px;
+            z-index: 10;
+            animation: projectileFly 3s linear forwards;
+        }
+
+        @keyframes projectileFly {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .br-safe-zone {
+            position: absolute;
+            border: 3px solid #00ff00;
+            border-radius: 50%;
+            background: rgba(0, 255, 0, 0.1);
+            transition: all 2s ease-in-out;
+            animation: safePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes safePulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .br-danger-zone {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(255, 0, 0, 0.3) 60%);
+            animation: dangerPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes dangerPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        .br-pickup {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            font-size: 16px;
+            z-index: 12;
+            animation: spin 3s linear infinite, glow 2s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 3px #ffd700); }
+            50% { filter: drop-shadow(0 0 8px #ffd700); }
+        }
+
+        .br-controls {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .br-control-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            color: #ffd700;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .br-control-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+
+        .br-control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .br-hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #ffd700;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 25;
+        }
+
+        .br-hud div {
+            margin-bottom: 5px;
+        }
+
+        .br-minimap {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 100px;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            z-index: 25;
+        }
+
+        /* 横版动作游戏样式 */
+        .platformer-game {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 60%, #8B4513 100%);
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid #8B4513;
+        }
+
+        .platform {
+            position: absolute;
+            background: #8B4513;
+            border-radius: 5px;
+        }
+
+        .platformer-player {
+            position: absolute;
+            bottom: 20px;
+            left: 50px;
+            width: 35px;
+            height: 35px;
+            font-size: 30px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .evidence-coin {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            font-size: 20px;
+            z-index: 5;
+            animation: coinFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes coinFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(180deg); }
+        }
+
+        .lie-monster {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            font-size: 25px;
+            z-index: 8;
+            animation: monsterWalk 3s linear infinite;
+        }
+
+        @keyframes monsterWalk {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-20px) scaleX(-1); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">制裁恶人</h1>
+            <p class="game-subtitle">图书馆风波</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="evidence-counter">
+                证据: <span id="evidence-count">0</span>
+            </div>
+            <div class="pressure-meter">
+                <div class="pressure-label">
+                    <span>心理压力</span>
+                    <span class="pressure-status" id="pressure-status">平静</span>
+                </div>
+                <div class="pressure-bar" id="pressure-bar">
+                    <div class="pressure-fill low" id="pressure-fill" style="width: 20%"></div>
+                </div>
+            </div>
+            <div class="character tiger">
+                <span class="character-emoji">🐅</span>
+                <div class="character-name">小老虎</div>
+            </div>
+        </div>
+
+        <div id="game-content">
+            <div class="scene-container">
+                <div class="characters">
+                    <div class="character tiger">
+                        <span class="character-emoji">🐅</span>
+                        <div class="character-name">小老虎</div>
+                    </div>
+                    <div class="character fox">
+                        <span class="character-emoji">🦊</span>
+                        <div class="character-name">狐狸</div>
+                    </div>
+                </div>
+
+                <div class="scene-text" id="scene-text">
+                    阳光透过图书馆的百叶窗洒在桌面上，你是一只可爱的小老虎，正在专心致志地复习功课。图书馆里安静得只能听到翻页声和笔尖在纸上摩擦的沙沙声。<br><br>
+                    突然，你感到背部有些痒痒，这种不适感让你难以集中注意力。你环顾四周，发现对面坐着一只狐狸，它似乎也在学习，但眼神有些奇怪...<br><br>
+                    你应该怎么处理这个痒痒的问题？
+                </div>
+
+                <div class="choices-container" id="choices-container">
+                    <button class="choice-btn" onclick="makeChoice(1)">
+                        🤏 轻轻地挠一下后背，尽量不影响他人
+                    </button>
+                    <button class="choice-btn" onclick="makeChoice(2)">
+                        📚 忍耐一下，继续专心学习
+                    </button>
+                    <button class="choice-btn" onclick="makeChoice(3)">
+                        🚶 起身去洗手间处理一下
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button class="restart-btn hidden" id="restart-btn" onclick="restartGame()">
+            🔄 重新开始游戏
+        </button>
+    </div>
+
+    <script>
+        // 游戏状态
+        let gameState = {
+            scene: 0,
+            pressure: 20, // 心理压力值 (0-100)
+            evidence: 0,
+            choices: [],
+            foxSuspicion: 0,
+            socialMediaActive: false,
+            truthSpread: 0,
+            rumorSpread: 10
+        };
+
+        // 场景数据
+        const scenes = {
+            0: {
+                text: "阳光透过图书馆的百叶窗洒在桌面上，你是一只可爱的小老虎，正在专心致志地复习功课。图书馆里安静得只能听到翻页声和笔尖在纸上摩擦的沙沙声。<br><br>突然，你感到背部有些痒痒，这种不适感让你难以集中注意力。你环顾四周，发现对面坐着一只狐狸，它似乎也在学习，但眼神有些奇怪...<br><br>你应该怎么处理这个痒痒的问题？",
+                choices: [
+                    { text: "🤏 轻轻地挠一下后背，尽量不影响他人", id: 1 },
+                    { text: "📚 忍耐一下，继续专心学习", id: 2 },
+                    { text: "🚶 起身去洗手间处理一下", id: 3 }
+                ]
+            },
+            1: {
+                text: "你轻轻地转身，小心翼翼地挠了一下后背。这个动作很自然，也很克制。<br><br>但是，你敏锐地察觉到对面的狐狸突然变得兴奋起来，它悄悄拿出手机，镜头对准了你，嘴角露出了一丝奸诈的微笑。📱😈<br><br>你意识到情况不对！狐狸似乎在故意录制你的举动，可能想要恶意剪辑和传播！",
+                choices: [
+                    { text: "🛑 立即制止：'你在拍什么？请停止录制！'", id: 4 },
+                    { text: "📝 冷静取证：悄悄用自己的手机记录狐狸的行为", id: 5 },
+                    { text: "😰 感到害怕：装作没看见，继续学习", id: 6 }
+                ]
+            },
+            2: {
+                text: "你选择忍耐，专心致志地继续学习。虽然背部还是有些痒，但你成功地克制住了。<br><br>然而，对面的狐狸似乎对你的一举一动都很关注。它拿出手机，假装在玩，实际上却把镜头对准了你。当你因为痒而稍微动了一下身子时，狐狸的眼中闪过一丝失望，但很快又露出了诡异的笑容。😏<br><br>你意识到这只狐狸可能不怀好意...",
+                choices: [
+                    { text: "👀 观察狐狸：仔细观察它到底在做什么", id: 7 },
+                    { text: "📚 继续学习：不理会狐狸，专心复习", id: 8 },
+                    { text: "🤔 主动询问：'同学，你有什么需要帮助的吗？'", id: 9 }
+                ]
+            },
+            3: {
+                text: "你明智地选择起身去洗手间。在起身的过程中，你发现对面的狐狸眼中闪过一丝失望的表情，但很快就恢复了正常。<br><br>在去洗手间的路上，你通过反光的玻璃看到狐狸收起了手机，看起来很不甘心的样子。🚶‍♂️💭<br><br>在洗手间里，你不仅解决了痒的问题，还有时间思考刚才的情况...",
+                choices: [
+                    { text: "🕵️ 调查取证：回去时多观察周围，看是否有监控摄像头", id: 10 },
+                    { text: "📱 求助朋友：给信任的朋友发消息，告知情况", id: 11 },
+                    { text: "🔄 换个位置：回去后坐到不同的位置", id: 12 }
+                ]
+            }
+        };
+
+        // 更新状态显示
+        function updateStatus() {
+            const pressureFill = document.getElementById('pressure-fill');
+            const pressureBar = document.getElementById('pressure-bar');
+            const pressureStatus = document.getElementById('pressure-status');
+            const gameContainer = document.querySelector('.game-container');
+            
+            if (pressureFill && pressureBar && pressureStatus) {
+                pressureFill.style.width = Math.min(gameState.pressure, 100) + '%';
+                
+                // 移除旧的压力等级类
+                pressureFill.classList.remove('low', 'medium', 'high', 'critical');
+                gameContainer.classList.remove('high-pressure', 'critical-pressure');
+                
+                // 根据压力值设置样式和状态
+                if (gameState.pressure <= 25) {
+                    pressureFill.classList.add('low');
+                    pressureStatus.textContent = '平静';
+                    pressureStatus.style.background = '#d4edda';
+                    pressureStatus.style.color = '#155724';
+                } else if (gameState.pressure <= 50) {
+                    pressureFill.classList.add('medium');
+                    pressureStatus.textContent = '紧张';
+                    pressureStatus.style.background = '#fff3cd';
+                    pressureStatus.style.color = '#856404';
+                } else if (gameState.pressure <= 75) {
+                    pressureFill.classList.add('high');
+                    pressureStatus.textContent = '焦虑';
+                    pressureStatus.style.background = '#f8d7da';
+                    pressureStatus.style.color = '#721c24';
+                    gameContainer.classList.add('high-pressure');
+                } else {
+                    pressureFill.classList.add('critical');
+                    pressureStatus.textContent = '崩溃边缘';
+                    pressureStatus.style.background = '#d1ecf1';
+                    pressureStatus.style.color = '#0c5460';
+                    gameContainer.classList.add('critical-pressure');
+                }
+            }
+            
+            const evidenceCount = document.getElementById('evidence-count');
+            if (evidenceCount) {
+                evidenceCount.textContent = gameState.evidence;
+            }
+            
+            // 更新社交媒体统计
+            updateSocialStats();
+        }
+
+        // 做选择
+        function makeChoice(choiceId) {
+            gameState.choices.push(choiceId);
+            
+            // 根据选择更新游戏状态
+            switch(choiceId) {
+                case 1: // 轻轻挠后背
+                    gameState.scene = 1;
+                    gameState.pressure += 15;
+                    gameState.foxSuspicion += 20;
+                    break;
+                case 2: // 忍耐学习
+                    gameState.scene = 2;
+                    gameState.pressure += 10;
+                    gameState.foxSuspicion += 10;
+                    break;
+                case 3: // 去洗手间
+                    gameState.scene = 3;
+                    gameState.pressure -= 5;
+                    gameState.evidence += 1;
+                    break;
+                case 4: // 立即制止
+                    gameState.pressure -= 10;
+                    gameState.evidence += 1;
+                    showConfrontationScene();
+                    return;
+                case 5: // 冷静取证
+                    gameState.pressure -= 15;
+                    gameState.evidence += 2;
+                    showEvidenceScene();
+                    return;
+                case 6: // 感到害怕
+                    gameState.pressure += 25;
+                    showFearScene();
+                    return;
+                case 7: // 观察狐狸
+                    gameState.pressure += 5;
+                    gameState.evidence += 1;
+                    showObservationScene();
+                    return;
+                case 8: // 继续学习
+                    gameState.pressure += 15;
+                    showIgnoreScene();
+                    return;
+                case 9: // 主动询问
+                    gameState.pressure -= 5;
+                    showInquiryScene();
+                    return;
+                case 10: // 调查取证
+                    gameState.pressure -= 10;
+                    gameState.evidence += 2;
+                    showInvestigationScene();
+                    return;
+                case 11: // 求助朋友
+                    gameState.pressure -= 15;
+                    gameState.evidence += 1;
+                    showFriendHelpScene();
+                    return;
+                case 12: // 换位置
+                    gameState.pressure += 10;
+                    showPositionChangeScene();
+                    return;
+            }
+
+            // 更新场景
+            if (scenes[gameState.scene]) {
+                updateScene(scenes[gameState.scene]);
+            }
+            updateStatus();
+        }
+
+        // 更新场景显示
+        function updateScene(sceneData) {
+            document.getElementById('scene-text').innerHTML = sceneData.text;
+            
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+            
+            sceneData.choices.forEach(choice => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = choice.text;
+                button.onclick = () => makeChoice(choice.id);
+                choicesContainer.appendChild(button);
+            });
+        }
+
+        // 特殊场景处理
+        function showConfrontationScene() {
+            // 启动大逃杀小游戏
+            startBattleRoyaleGame();
+        }
+
+        function showEvidenceScene() {
+            const text = "你冷静地拿出自己的手机，同样开始录制。狐狸专注于录制你，没有注意到你的举动。📱🎬<br><br>你清晰地录下了狐狸偷拍你的全过程，包括它脸上的奸诈笑容。这是绝佳的反证据！<br><br>当狐狸终于意识到你也在录制时，它的表情瞬间变得慌张。😱<br><br>你掌握了主动权！";
+            
+            showChoiceScene(text, [
+                { text: "🎯 直接曝光狐狸的行为", id: 'expose_path' },
+                { text: "💪 告诉狐狸你有证据，要求其道歉", id: 'demand_apology' },
+                { text: "🛡️ 保留证据，观察狐狸下一步行动", id: 'wait_and_see' }
+            ]);
+        }
+
+        function showFearScene() {
+            const text = "你选择装作没看见，但内心充满了恐惧和不安。狐狸得意地录制完毕，还故意发出轻微的窃笑声。😈<br><br>几个小时后，你发现校园论坛上出现了一个视频，标题是《震惊！某同学在图书馆的不当行为》。虽然视频经过恶意剪辑，但你认出了自己。📱💔<br><br>现在，你面临着选择...";
+            
+            // 启动社交媒体模拟器
+            startSocialMediaSimulator();
+        }
+
+        function showChoiceScene(text, choices) {
+            document.getElementById('scene-text').innerHTML = text;
+            
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+            
+            choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                
+                // 根据压力值禁用某些选项
+                if (gameState.pressure > 75 && (choice.id === 'fight_back_path' || choice.id === 'evidence_path' || choice.id === 'expose_path')) {
+                    button.className += ' disabled';
+                    button.textContent = choice.text + ' (压力过大，无法做出这个决定)';
+                    button.onclick = () => {
+                        alert('你的心理压力太大了，无法做出这个勇敢的决定。');
+                    };
+                } else {
+                    button.textContent = choice.text;
+                    button.onclick = () => {
+                        if (choice.id === 'apologize_ending') {
+                            startRunnerGame();
+                        } else if (choice.id === 'fight_back_path' || choice.id === 'evidence_path' || choice.id === 'expose_path') {
+                            showEnding2();
+                        } else {
+                            showEnding2(); // 其他积极选择都导向结局2
+                        }
+                    };
+                }
+                
+                choicesContainer.appendChild(button);
+            });
+        }
+
+        // 结局1：屈服道歉
+        function showEnding1() {
+            const endingContainer = document.createElement('div');
+            endingContainer.className = 'ending-container';
+            endingContainer.innerHTML = `
+                <h2 class="ending-title">😢 结局一：无奈屈服</h2>
+                <div class="ending-text">
+                    面对网络上的恶意传播和舆论压力，善良的小老虎选择了妥协。你写下了一份道歉信，承认了自己根本没有做过的"错事"。<br><br>
+                    
+                    然而，狐狸并没有因此满足。它变本加厉，要求你在校园里"游街示众"，向所有人道歉。你被迫在众目睽睽之下承受着不属于自己的羞辱。<br><br>
+                    
+                    从那以后，你变得郁郁寡欢，对人际交往产生了恐惧。明明是受害者，却成了被指责的对象。这个世界对善良的你来说，变得格外冷漠。<br><br>
+                    
+                    <strong>💭 思考：有时候，一味的退让并不能换来理解，反而会让恶人得寸进尺。</strong>
+                </div>
+            `;
+            
+            document.getElementById('game-content').innerHTML = '';
+            document.getElementById('game-content').appendChild(endingContainer);
+            document.getElementById('restart-btn').classList.remove('hidden');
+        }
+
+        // 结局2：勇敢抗争
+        function showEnding2() {
+            const endingContainer = document.createElement('div');
+            endingContainer.className = 'ending-container';
+            endingContainer.style.background = 'linear-gradient(135deg, #a8edea, #fed6e3)';
+            endingContainer.innerHTML = `
+                <h2 class="ending-title">💪 结局二：正义胜利</h2>
+                <div class="ending-text">
+                    你选择了勇敢面对，拒绝承认自己没有犯过的错误！通过收集证据、寻求支持，你成功地揭露了狐狸的恶意行为。<br><br>
+                    
+                    监控录像、目击证人、你录制的反证据，所有这些都证明了你的清白。学校对狐狸的恶意传播行为进行了严厉处分，并在全校范围内澄清了真相。<br><br>
+                    
+                    更重要的是，你的勇敢行为感动了很多同学，大家都开始反思网络传言的危害。你不仅为自己正了名，还让校园环境变得更加公正。<br><br>
+                    
+                    从此以后，你更加自信和坚强。你明白了一个道理：面对不公正，勇敢发声比沉默忍受更有力量！<br><br>
+                    
+                    <strong>✨ 启示：真相终将大白，正义也许会迟到，但永远不会缺席。勇敢做自己，为正义而战！</strong>
+                </div>
+            `;
+            
+            document.getElementById('game-content').innerHTML = '';
+            document.getElementById('game-content').appendChild(endingContainer);
+            document.getElementById('restart-btn').classList.remove('hidden');
+        }
+
+        // 其他场景的简化处理（为了节省篇幅，这里用类似的模式）
+        function showObservationScene() {
+            showChoiceScene(
+                "通过仔细观察，你发现狐狸确实在偷偷录制你。你还注意到周围有其他同学，以及图书馆的监控设备。这些都可以作为证据！📹👥",
+                [
+                    { text: "⚖️ 寻求图书馆员帮助", id: 'fight_back_path' },
+                    { text: "📱 开始录制反证据", id: 'fight_back_path' },
+                    { text: "😰 选择忍气吞声", id: 'apologize_ending' }
+                ]
+            );
+        }
+
+        function showIgnoreScene() {
+            showChoiceScene(
+                "你选择继续学习，但狐狸变得更加大胆。它开始故意制造声音吸引你的注意，想要录到更多'黑料'。情况变得更加糟糕了...😟",
+                [
+                    { text: "💪 不能再忍了，起身对峙", id: 'fight_back_path' },
+                    { text: "😔 继续忍受，直到事情爆发", id: 'apologize_ending' }
+                ]
+            );
+        }
+
+        function showInquiryScene() {
+            showChoiceScene(
+                "你的主动询问让狐狸措手不及。它慌忙收起手机，但你已经看清了它的行为。周围的同学也开始关注这边的情况。🤔💭",
+                [
+                    { text: "🎯 直接指出狐狸在偷拍", id: 'fight_back_path' },
+                    { text: "🕵️ 假装不知道，暗中收集证据", id: 'fight_back_path' }
+                ]
+            );
+        }
+
+        function showInvestigationScene() {
+            showChoiceScene(
+                "你发现图书馆的监控摄像头完美覆盖了你们的区域，而且还有几个同学可以作证。你掌握了充分的证据来证明自己的清白！🎥⚖️",
+                [{ text: "💪 用证据为自己正名", id: 'fight_back_path' }]
+            );
+        }
+
+        function showFriendHelpScene() {
+            showChoiceScene(
+                "你的朋友立即回复支持你，并建议你保留证据。朋友还告诉你，学校最近正在严厉打击网络霸凌行为。你感到了温暖的支持！💪❤️",
+                [{ text: "🤝 在朋友帮助下收集证据", id: 'fight_back_path' }]
+            );
+        }
+
+        function showPositionChangeScene() {
+            showChoiceScene(
+                "你换到了另一个位置，但狐狸居然也跟着移动，继续它的偷拍行为。这更加证明了它的恶意！现在怎么办？👀🦊",
+                [
+                    { text: "📢 公开揭露狐狸的跟踪行为", id: 'fight_back_path' },
+                    { text: "😰 被吓到了，选择妥协", id: 'apologize_ending' }
+                ]
+            );
+        }
+
+        // 跑酷游戏相关变量
+        let runnerGameState = {
+            isRunning: false,
+            score: 0,
+            speed: 2,
+            enemies: [],
+            playerY: 0,
+            isJumping: false,
+            gameTime: 0
+        };
+
+        // 开始跑酷游戏
+        function startRunnerGame() {
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = `
+                <div class="scene-container">
+                    <div class="scene-text">
+                        💭 <strong>小老虎的内心独白：</strong><br>
+                        "我选择写道歉信来逃避这一切...但是心中的恐惧和羞辱感如影随形，怎么逃也逃不掉！"<br><br>
+                        🎮 <strong>逃避小游戏</strong>：帮助小老虎逃跑，但逃避永远不是解决问题的方法...
+                    </div>
+                    
+                    <div class="runner-game" id="runner-game">
+                        <div class="runner-ground" id="runner-ground"></div>
+                        <div class="runner-player" id="runner-player">🐅</div>
+                        <div class="runner-ui">
+                            <div>恐惧值: <span id="fear-score">0</span></div>
+                            <div>时间: <span id="game-timer">0</span>s</div>
+                        </div>
+                    </div>
+                    
+                    <div class="runner-controls">
+                        <button class="jump-btn" id="jump-btn">🦘 跳跃</button>
+                        <p style="margin-top: 10px; color: #666;">点击跳跃按钮避开身后的恐惧与羞辱！</p>
+                    </div>
+                </div>
+            `;
+            
+            initRunnerGame();
+        }
+
+        // 初始化跑酷游戏
+        function initRunnerGame() {
+            runnerGameState = {
+                isRunning: true,
+                score: 0,
+                speed: 2,
+                enemies: [],
+                playerY: 0,
+                isJumping: false,
+                gameTime: 0
+            };
+            
+            const jumpBtn = document.getElementById('jump-btn');
+            jumpBtn.addEventListener('click', jump);
+            
+            // 添加键盘控制
+            document.addEventListener('keydown', handleKeyPress);
+            
+            // 开始游戏循环
+            gameLoop();
+            
+            // 开始生成敌人
+            setTimeout(spawnEnemies, 2000);
+        }
+
+        // 跳跃功能
+        function jump() {
+            if (!runnerGameState.isJumping && runnerGameState.isRunning) {
+                runnerGameState.isJumping = true;
+                const player = document.getElementById('runner-player');
+                player.style.bottom = '140px';
+                
+                setTimeout(() => {
+                    if (player && runnerGameState.isRunning) {
+                        player.style.bottom = '60px';
+                        runnerGameState.isJumping = false;
+                    }
+                }, 600);
+            }
+        }
+
+        // 键盘控制
+        function handleKeyPress(event) {
+            if (event.code === 'Space' || event.code === 'ArrowUp') {
+                event.preventDefault();
+                jump();
+            }
+        }
+
+        // 生成敌人
+        function spawnEnemies() {
+            if (!runnerGameState.isRunning) return;
+            
+            const enemies = ['😰', '😢', '😔', '💔', '😭', '🤐', '😞'];
+            const enemyTexts = ['舆论', '羞辱', '指责', '嘲笑', '孤立', '恐惧', '绝望'];
+            
+            const enemy = {
+                element: null,
+                x: 800,
+                emoji: enemies[Math.floor(Math.random() * enemies.length)],
+                text: enemyTexts[Math.floor(Math.random() * enemyTexts.length)]
+            };
+            
+            const enemyDiv = document.createElement('div');
+            enemyDiv.className = 'runner-enemy';
+            enemyDiv.innerHTML = enemy.emoji;
+            enemyDiv.style.right = '0px';
+            enemyDiv.title = enemy.text;
+            
+            const runnerGame = document.getElementById('runner-game');
+            if (runnerGame) {
+                runnerGame.appendChild(enemyDiv);
+                enemy.element = enemyDiv;
+                runnerGameState.enemies.push(enemy);
+            }
+            
+            // 递归生成下一个敌人，间隔逐渐缩短
+            const nextSpawnTime = Math.max(800 - runnerGameState.score * 10, 300);
+            setTimeout(spawnEnemies, nextSpawnTime);
+        }
+
+        // 游戏主循环
+        function gameLoop() {
+            if (!runnerGameState.isRunning) return;
+            
+            runnerGameState.gameTime += 1;
+            runnerGameState.score = Math.floor(runnerGameState.gameTime / 10);
+            runnerGameState.speed = Math.min(2 + runnerGameState.score * 0.1, 8);
+            
+            // 更新UI
+            const fearScore = document.getElementById('fear-score');
+            const gameTimer = document.getElementById('game-timer');
+            if (fearScore) fearScore.textContent = runnerGameState.score;
+            if (gameTimer) gameTimer.textContent = Math.floor(runnerGameState.gameTime / 60);
+            
+            // 移动敌人
+            runnerGameState.enemies = runnerGameState.enemies.filter(enemy => {
+                if (!enemy.element) return false;
+                
+                enemy.x -= runnerGameState.speed;
+                enemy.element.style.right = (800 - enemy.x) + 'px';
+                
+                // 检查碰撞
+                if (enemy.x < 120 && enemy.x > 40 && !runnerGameState.isJumping) {
+                    gameOver();
+                    return false;
+                }
+                
+                // 移除屏幕外的敌人
+                if (enemy.x < -50) {
+                    enemy.element.remove();
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // 游戏注定失败机制 - 60秒后强制失败
+            if (runnerGameState.gameTime > 3600) {
+                gameOver(true);
+                return;
+            }
+            
+            setTimeout(gameLoop, 16); // 60 FPS
+        }
+
+        // 游戏结束
+        function gameOver(forcedEnd = false) {
+            runnerGameState.isRunning = false;
+            document.removeEventListener('keydown', handleKeyPress);
+            
+            const runnerGame = document.getElementById('runner-game');
+            if (runnerGame) {
+                const gameOverScreen = document.createElement('div');
+                gameOverScreen.className = 'game-over-screen';
+                
+                const message = forcedEnd ? 
+                    '无论如何逃避，恐惧终将追上你...' : 
+                    '逃避失败！恐惧吞噬了你...';
+                
+                gameOverScreen.innerHTML = `
+                    <div class="fox-victory">🦊</div>
+                    <div style="font-size: 1.5em; margin-bottom: 10px;">狐狸得意洋洋地笑着...</div>
+                    <div style="font-size: 1.2em; margin-bottom: 20px;">${message}</div>
+                    <div style="font-size: 1em; color: #ccc;">"哈哈，看你还往哪里跑！"</div>
+                `;
+                
+                runnerGame.appendChild(gameOverScreen);
+            }
+            
+            // 3秒后显示结局1
+            setTimeout(() => {
+                showEnding1();
+            }, 3000);
+        }
+
+        // 重启游戏
+        function restartGame() {
+            // 重置游戏状态
+            gameState = {
+                scene: 0,
+                pressure: 20,
+                evidence: 0,
+                choices: [],
+                foxSuspicion: 0,
+                socialMediaActive: false,
+                truthSpread: 0,
+                rumorSpread: 10
+            };
+            
+            runnerGameState.isRunning = false;
+            document.removeEventListener('keydown', handleKeyPress);
+            
+            // 重建完整的游戏界面
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = `
+                <div class="scene-container">
+                    <div class="characters">
+                        <div class="character tiger">
+                            <span class="character-emoji">🐅</span>
+                            <div class="character-name">小老虎</div>
+                        </div>
+                        <div class="character fox">
+                            <span class="character-emoji">🦊</span>
+                            <div class="character-name">狐狸</div>
+                        </div>
+                    </div>
+
+                    <div class="scene-text" id="scene-text">
+                        阳光透过图书馆的百叶窗洒在桌面上，你是一只可爱的小老虎，正在专心致志地复习功课。图书馆里安静得只能听到翻页声和笔尖在纸上摩擦的沙沙声。<br><br>
+                        突然，你感到背部有些痒痒，这种不适感让你难以集中注意力。你环顾四周，发现对面坐着一只狐狸，它似乎也在学习，但眼神有些奇怪...<br><br>
+                        你应该怎么处理这个痒痒的问题？
+                    </div>
+
+                    <div class="choices-container" id="choices-container">
+                        <button class="choice-btn" onclick="makeChoice(1)">
+                            🤏 轻轻地挠一下后背，尽量不影响他人
+                        </button>
+                        <button class="choice-btn" onclick="makeChoice(2)">
+                            📚 忍耐一下，继续专心学习
+                        </button>
+                        <button class="choice-btn" onclick="makeChoice(3)">
+                            🚶 起身去洗手间处理一下
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            updateStatus();
+            document.getElementById('restart-btn').classList.add('hidden');
+        }
+
+        // 社交媒体模拟器相关函数
+        let socialMediaTimer = null;
+        let commentCounter = 0;
+
+        function startSocialMediaSimulator() {
+            gameState.socialMediaActive = true;
+            gameState.rumorSpread = 15;
+            gameState.truthSpread = 2;
+            
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = `
+                <div class="scene-container">
+                    <div class="scene-text">
+                        📱 <strong>恶意视频已经发布到网上！</strong><br>
+                        狐狸将你挂一下的视频恶意剪辑后发布，现在正在疯狂传播...<br><br>
+                        👀 观看实时舆论变化，选择你的应对策略！
+                    </div>
+                    
+                    <div class="social-media-simulator">
+                        <div class="social-header">
+                            <div class="social-platform">📱 校园论坛</div>
+                            <div class="social-stats">
+                                <div class="stat-item stat-rumor">
+                                    🔥 谣言传播: <span id="rumor-count">15</span>
+                                </div>
+                                <div class="stat-item stat-truth">
+                                    ✅ 真相传播: <span id="truth-count">2</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="post-container">
+                            <div class="post-author">🦊 匿名用户</div>
+                            <div class="post-content">
+                                😱 震惊！发现了某同学在图书馆的不当行为，太过分了！大家来看看这个视频...
+                            </div>
+                            <div class="post-engagement">
+                                <div class="engagement-stats">
+                                    <span>👍 <span id="likes-count">23</span></span>
+                                    <span>🔄 <span id="shares-count">12</span></span>
+                                    <span>💬 <span id="comments-total">8</span></span>
+                                </div>
+                                <div>发布于 2 分钟前</div>
+                            </div>
+                        </div>
+                        
+                        <div class="truth-meter">
+                            <div class="truth-indicator" id="truth-indicator" style="left: 20%"></div>
+                        </div>
+                        
+                        <div class="comments-section" id="comments-section">
+                            <!-- 评论将在这里动态生成 -->
+                        </div>
+                        
+                        <div class="response-options">
+                            <button class="response-btn" onclick="socialMediaResponse('apologize')">
+                                😔 选择道歉平息事态
+                            </button>
+                            <button class="response-btn" onclick="socialMediaResponse('defend')">
+                                🛡️ 积极辩护，澄清事实
+                            </button>
+                            <button class="response-btn" onclick="socialMediaResponse('ignore')">
+                                😶 忽略不理，默默承受
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 开始模拟评论和舆论变化
+            startSocialMediaSimulation();
+        }
+
+        function startSocialMediaSimulation() {
+            const negativeComments = [
+                {作者: '同学A', 内容: '这也太过分了吧，在图书馆这样...', 类型: 'negative'},
+                {作者: '路人乙', 内容: '现在的学生素质都怎么了？', 类型: 'negative'},
+                {作者: '观众C', 内容: '太丢人了，应该通报学校！', 类型: 'negative'},
+                {作者: '网友D', 内容: '这种行为绝对不能容忍！', 类型: 'negative'},
+                {作者: '吃瓜群众', 内容: '现在的年轻人怎么这样...', 类型: 'negative'}
+            ];
+            
+            const positiveComments = [
+                {作者: '理性声音', 内容: '这个视频明显被恶意剪辑了，大家不要被骗了！', 类型: 'positive'},
+                {作者: '目击者', 内容: '我在现场，这同学只是轻轻挠了一下，没有做什么过分的事', 类型: 'positive'},
+                {作者: '公正的声音', 内容: '大家冷静一点，先了解事实真相再做判断', 类型: 'positive'}
+            ];
+            
+            socialMediaTimer = setInterval(() => {
+                // 随机添加评论
+                if (Math.random() < 0.7) {
+                    const isNegative = Math.random() < (gameState.rumorSpread / (gameState.rumorSpread + gameState.truthSpread));
+                    const comments = isNegative ? negativeComments : positiveComments;
+                    const comment = comments[Math.floor(Math.random() * comments.length)];
+                    addComment(comment.作者, comment.内容, comment.类型);
+                }
+                
+                // 更新统计数据
+                updateSocialEngagement();
+                updateTruthMeter();
+            }, 2000);
+        }
+
+        function addComment(author, text, type) {
+            const commentsSection = document.getElementById('comments-section');
+            if (commentsSection) {
+                const comment = document.createElement('div');
+                comment.className = `comment ${type}`;
+                comment.innerHTML = `
+                    <div class="comment-author">${author}</div>
+                    <div class="comment-text">${text}</div>
+                `;
+                commentsSection.appendChild(comment);
+                commentsSection.scrollTop = commentsSection.scrollHeight;
+                
+                commentCounter++;
+                
+                // 更新评论总数
+                const totalComments = document.getElementById('comments-total');
+                if (totalComments) {
+                    totalComments.textContent = commentCounter + 8;
+                }
+            }
+        }
+
+        function updateSocialEngagement() {
+            // 模拟点赞、转发数量增长
+            const likesElement = document.getElementById('likes-count');
+            const sharesElement = document.getElementById('shares-count');
+            
+            if (likesElement && sharesElement) {
+                const currentLikes = parseInt(likesElement.textContent);
+                const currentShares = parseInt(sharesElement.textContent);
+                
+                likesElement.textContent = currentLikes + Math.floor(Math.random() * 3) + 1;
+                sharesElement.textContent = currentShares + Math.floor(Math.random() * 2);
+            }
+        }
+
+        function updateTruthMeter() {
+            const truthIndicator = document.getElementById('truth-indicator');
+            const rumorCount = document.getElementById('rumor-count');
+            const truthCount = document.getElementById('truth-count');
+            
+            if (truthIndicator && rumorCount && truthCount) {
+                const total = gameState.rumorSpread + gameState.truthSpread;
+                const truthPercentage = (gameState.truthSpread / total) * 100;
+                
+                truthIndicator.style.left = truthPercentage + '%';
+                rumorCount.textContent = gameState.rumorSpread;
+                truthCount.textContent = gameState.truthSpread;
+            }
+        }
+
+        function updateSocialStats() {
+            if (gameState.socialMediaActive) {
+                updateTruthMeter();
+            }
+        }
+
+        function socialMediaResponse(action) {
+            if (socialMediaTimer) {
+                clearInterval(socialMediaTimer);
+                socialMediaTimer = null;
+            }
+            
+            switch(action) {
+                case 'apologize':
+                    gameState.pressure += 30;
+                    gameState.rumorSpread += 10;
+                    startRunnerGame();
+                    break;
+                case 'defend':
+                    gameState.pressure -= 20;
+                    gameState.truthSpread += 15;
+                    gameState.rumorSpread -= 5;
+                    showEnding2();
+                    break;
+                case 'ignore':
+                    gameState.pressure += 20;
+                    gameState.rumorSpread += 8;
+                    setTimeout(() => {
+                        showEnding1();
+                    }, 1000);
+                    break;
+            }
+            
+            updateStatus();
+        }
+
+        // 初始化游戏
+        updateStatus();
+    </script>
+</body>
+</html>
